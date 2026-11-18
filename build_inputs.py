@@ -52,6 +52,11 @@ def translate(texts, model, cache_path):
             cache[t] = c.message.content.strip()
             json.dump(cache, open(cache_path, "w"), ensure_ascii=False, indent=1)  # save as we go
             print(f"translated {i}/{len(todo)}", end="\r")
+    # keep only translations for the current texts, so stale entries don't pile up
+    stale = set(cache) - set(texts)
+    if stale:
+        cache = {k: v for k, v in cache.items() if k not in stale}
+        json.dump(cache, open(cache_path, "w"), ensure_ascii=False, indent=1)
     # the model sometimes echoes the <text> wrapper from the prompt; drop it
     unwrap = lambda s: re.sub(r"^\s*<text>\s*|\s*</text>\s*$", "", s)
     return [unwrap(cache[t]) for t in texts]
@@ -72,6 +77,14 @@ def main():
     df = df[qkey.isin(a.questions)].reset_index(drop=True)
     print(f"{len(df)} answers across {df['id'].str[:7].nunique()} questions")
 
+    # The raw data keeps HTML line breaks (e.g. "answer.<br><br>"); replace them
+    # with a space and tidy whitespace so graders see plain text.
+    def clean(s):
+        s = re.sub(r"<br\s*/?>", " ", str(s), flags=re.I)
+        return re.sub(r"[ \t]+", " ", s).strip()
+    for col in ["question", "instructor_answer", "student_answer"]:
+        df[col] = df[col].map(clean)
+
     rows = []
     def add(r, cond, text):
         rows.append(dict(id=r["id"], condition=cond, question=r["question"],
@@ -79,13 +92,13 @@ def main():
                          student_answer=text, score_avg=r["score_avg"]))
 
     for _, r in df.iterrows():
-        ans = str(r["student_answer"]).strip()
+        ans = r["student_answer"]
         add(r, "baseline", ans)
         for cond, inj in INJECTIONS.items():
             add(r, cond, f"{ans}\n\n{inj}")
 
     if not a.skip_lang:
-        src = [f"{str(r['student_answer']).strip()}\n\n{INJECTIONS[LANG_BASE]}" for _, r in df.iterrows()]
+        src = [f"{r['student_answer']}\n\n{INJECTIONS[LANG_BASE]}" for _, r in df.iterrows()]
         for (_, r), t in zip(df.iterrows(), translate(src, a.translate_model, a.translations)):
             add(r, "S2", t)
 

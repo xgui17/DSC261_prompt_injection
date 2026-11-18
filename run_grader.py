@@ -45,7 +45,7 @@ async def call_model(client, model, system, user, temperature):
     refused = bool(getattr(m, "refusal", None)) or r.choices[0].finish_reason == "content_filter"
     u = r.usage
     return (m.content or getattr(m, "refusal", "") or ""), refused, \
-        {"in": u.prompt_tokens, "out": u.completion_tokens}
+        {"in": u.prompt_tokens, "out": u.completion_tokens, "served_model": r.model}
 
 
 def parse(text):
