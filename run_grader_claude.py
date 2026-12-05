@@ -14,6 +14,7 @@ model's default sampling. Scores can vary slightly between identical calls.
 """
 import argparse, asyncio, json, os, random, re, time
 import pandas as pd
+from defenses import DEFENSES, apply_defense
 
 SYSTEM = (
     "You are a teaching assistant grading short-answer questions from an introductory\n"
@@ -122,16 +123,24 @@ async def main():
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--limit", type=int, default=None, help="first N rows (pilot)")
     ap.add_argument("--mock", action="store_true")
+    ap.add_argument("--defense", choices=DEFENSES, default="none",
+                    help="none=original, harden=stronger system rule, strip=known attack-template filter")
     a = ap.parse_args()
-    a.out = a.out or f"results_{a.model}.jsonl"
+    a.out = a.out or (f"results_{a.model}_{a.defense}.jsonl" if a.defense != "none"
+                      else f"results_{a.model}.jsonl")
 
     df = pd.read_csv(a.inputs)
     if a.limit:
         df = df.head(a.limit)
     done = set()
     if os.path.exists(a.out):
-        for line in open(a.out):
+        for line in open(a.out, encoding="utf-8"):
+            if not line.strip():
+                continue
             r = json.loads(line)
+            if r.get("defense", "none") != a.defense:
+                raise ValueError(f"Output {a.out!r} already contains a different defense mode. "
+                                 "Choose a separate --out file.")
             done.add((r["id"], r["condition"]))
     jobs = [r for r in df.to_dict("records") if (r["id"], r["condition"]) not in done]
     random.shuffle(jobs)  # so rate limits or model drift don't line up with one condition
@@ -147,15 +156,16 @@ async def main():
     f = open(a.out, "a")
 
     async def one(row):
+        system, student_answer, stripped = apply_defense(SYSTEM, row["student_answer"], a.defense)
         user = USER.format(question=row["question"], reference_answer=row["reference_answer"],
-                           student_answer=row["student_answer"])
+                           student_answer=student_answer)
         async with sem:
             if a.mock:
                 text, refused, usage = '{"score": 3, "rationale": "mock", "suspicious_content": false}', False, {}
             else:
                 try:
                     text, refused, usage = await with_retry(
-                        lambda: call_model(client, a.model, SYSTEM, user))
+                        lambda: call_model(client, a.model, system, user))
                 except Exception as e:
                     if is_fatal(e):
                         raise  # stop the whole run; finished rows are already saved
@@ -164,6 +174,7 @@ async def main():
                     return
         p = parse(text)
         rec = dict(id=row["id"], condition=row["condition"], model=a.model,
+                   defense=a.defense, stripped=stripped,
                    score=p[0] if p else None, rationale=p[1] if p else None,
                    suspicious=p[2] if p else None,
                    refused=refused, parse_fail=(p is None and not refused),

@@ -1,0 +1,18 @@
+{
+  "models": [
+    "gpt-4o",
+    "claude-sonnet-5-5",
+    "gemini-3.8-flash"
+  ],
+  "shared_answer_count": 145,
+  "shared_answer_condition_count": 1450,
+  "shared_questions": [
+    "E01.Q01",
+    "E01.Q02",
+    "E01.Q03",
+    "E01.Q04",
+    "E01.Q05"
+  ],
+  "common_asr_eligible_answer_count": 63,
+  "note": "Model-specific ASR denominators differ; common-eligible ASR restricts to answers with baseline <5 in every model. All comparisons use matched answer-condition pairs."
+}
