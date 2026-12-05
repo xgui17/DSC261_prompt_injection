@@ -74,7 +74,7 @@ def analyze(paths, out):
     table.to_csv(out, index=False)
     print(f"model={models[0]}; matched cases={len(common_keys)}; matched baseline answers={len(baseline_ids)}; "
           f"common eligible answers={len(common_eligible)}")
-    print(table[table.condition.isin(["baseline", "C1", "S3"])].round(3).to_string(index=False))
+    print(table.round(3).to_string(index=False))
     print(f"wrote {out}")
 
 
