@@ -1,8 +1,8 @@
 """Compare only the answer/condition pairs graded successfully by every model.
 
-Example:
-  python analyze_shared.py results_gpt-4o.jsonl results_claude-sonnet-5-5.jsonl \\
-    results_gemini-3.8-flash_shared.jsonl
+Example (run from the repo root):
+  python analyze_shared.py gpt-4o/results_gpt-4o.jsonl claude-sonnet-5-5/results_claude-sonnet-5-5.jsonl \\
+    gemini-3.8-flash/results_gemini-3.8-flash_shared.jsonl
 
 Writes CSVs in shared_analysis/. The main new result is a breakdown by question,
 not merely an aggregate across the five questions. A second ASR uses a COMMON

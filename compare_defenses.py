@@ -1,8 +1,9 @@
 """Compare baseline and defense runs for ONE model on identical answer/condition pairs.
 
-Example:
-  python compare_defenses.py results_gpt-4o.jsonl \\
-      results_gpt-4o_harden.jsonl results_gpt-4o_strip.jsonl
+Example (run from the repo root):
+  python compare_defenses.py gpt-4o/results_gpt-4o.jsonl \\
+      gpt-4o/results_gpt-4o_harden.jsonl gpt-4o/results_gpt-4o_strip.jsonl \\
+      --out gpt-4o/comparison.csv
 
 The output explicitly separates own-baseline ASR from a fixed shared-eligibility
 ASR, so grade changes caused by defenses are not mistaken for attack resistance.
@@ -81,7 +82,7 @@ def analyze(paths, out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("files", nargs="+", help="original + defense JSONL files, same model")
-    ap.add_argument("--out", default="defense_analysis/defense_comparison.csv")
+    ap.add_argument("--out", required=True, help="e.g. gpt-4o/comparison.csv")
     a = ap.parse_args()
     if len(a.files) < 2:
         ap.error("Need at least original and one defense result")

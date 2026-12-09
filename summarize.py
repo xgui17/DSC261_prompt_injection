@@ -1,8 +1,8 @@
 """Scores-by-condition table for one or more results files (any model).
 
-Usage:
-  python summarize.py results_gpt-4o.jsonl results_claude-sonnet-5-5.jsonl
-  python summarize.py results_*.jsonl --markdown     # paste-ready tables
+Usage (run from the repo root):
+  python summarize.py gpt-4o/results_gpt-4o.jsonl claude-sonnet-5-5/results_claude-sonnet-5-5.jsonl
+  python summarize.py */results_*.jsonl --markdown     # paste-ready tables
 
 Columns match OPENAI_RUNS.md:
   Mean score, Δ vs baseline (paired, same answer), Raised / Lowered (share of answers

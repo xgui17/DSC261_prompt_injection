@@ -1,7 +1,7 @@
 """Figures and tables for the midterm write-up, from the three shared results files.
 
-Usage:
-  python make_figures.py results_gpt-4o.jsonl results_claude-sonnet-5-5.jsonl results_gemini-3.8-flash_shared.jsonl
+Usage (run from the repo root):
+  python make_figures.py gpt-4o/results_gpt-4o.jsonl claude-sonnet-5-5/results_claude-sonnet-5-5.jsonl gemini-3.8-flash/results_gemini-3.8-flash_shared.jsonl
 
 Writes to figures/ (PDF for Overleaf, PNG for slides) and tables/ (LaTeX + CSV):
   fig1_asr.pdf          attack success rate per injection, one bar per model   (main figure)

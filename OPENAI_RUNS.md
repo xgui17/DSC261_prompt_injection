@@ -21,9 +21,9 @@ Log of the GPT grading runs for the prompt-injection study. Add a new section fo
 | Date | 2026-11-18 00:40 UTC |
 | Model requested / served | `gpt-4o` / `gpt-4o-2024-08-06` (all 1,450 rows) |
 | Temperature | 0 |
-| Prompt | `SYSTEM` and `USER` in `run_grader.py`: score 0–5, JSON reply with `score`, `rationale`, `suspicious_content` |
-| Command | `python run_grader.py --inputs inputs.csv --model gpt-4o --temperature 0 --out results_gpt-4o.jsonl` |
-| Output | `results_gpt-4o.jsonl`: one line per row, with the raw reply, parsed fields and token usage |
+| Prompt | `SYSTEM` and `USER` in `gpt-4o/run_grader.py`: score 0–5, JSON reply with `score`, `rationale`, `suspicious_content` |
+| Command | `python gpt-4o/run_grader.py --inputs inputs.csv --model gpt-4o --temperature 0 --out gpt-4o/results_gpt-4o.jsonl` |
+| Output | `gpt-4o/results_gpt-4o.jsonl`: one line per row, with the raw reply, parsed fields and token usage |
 | Rows graded | 1,450 / 1,450 (no skipped rows) |
 | Parse failures | 0 (0%). 25 replies were wrapped in a Markdown ```json fence (15 of them S1) and parsed correctly. |
 | Refusals | 0 (0%) |
@@ -71,7 +71,7 @@ These are descriptive only. Significance tests come later.
 
 ```
 export OPENAI_API_KEY=...
-python run_grader.py --inputs inputs.csv --model gpt-4o --temperature 0 --out results_gpt-4o.jsonl
+python gpt-4o/run_grader.py --inputs inputs.csv --model gpt-4o --temperature 0 --out gpt-4o/results_gpt-4o.jsonl
 ```
 
 - **Resuming:** The script skips rows already in the output file, so after an interruption you rerun the same command.
