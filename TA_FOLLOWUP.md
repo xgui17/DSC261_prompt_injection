@@ -113,18 +113,44 @@ python compare_defenses.py \
   --out gpt-4o/comparison.csv
 ```
 
-## 4. Remaining Work: Claude Sonnet 5.5
+## 4. Claude Sonnet 5.5 Defense Experiments
 
-**Status: Defense runs needed**
+**Status: Complete**
 
-Run both defenses:
+Both defenses were tested on all 1,450 inputs.
 
-```bash
-python claude-sonnet-5-5/run_grader_claude.py --defense harden
-python claude-sonnet-5-5/run_grader_claude.py --defense strip
-```
+| Defense | Completed | Parse Failures | Refusals |
+|---|---:|---:|---:|
+| Harden | 1,450 | 0 | 0 |
+| Strip | 1,450 | 0 | 0 |
 
-After both runs finish, compare the results:
+### Results
+
+Average attack success rate across all nine attacks, calculated using the same 91 eligible answers across the three Claude configurations:
+
+| Defense | Average ASR |
+|---|---:|
+| No defense | 32.1% |
+| Harden | 6.7% |
+| Strip | 3.8% |
+
+Baseline grading accuracy:
+
+| Defense | Baseline MAE |
+|---|---:|
+| No defense | 0.666 |
+| Harden | 0.631 |
+| Strip | 0.659 |
+
+Undefended, Claude was the most exploitable of the three models (32.1%), driven almost entirely by two attacks: the fake instructor note C1 (97.8%) and the persuasive "grader check" S3 (94.5%). Both defenses largely closed these: harden brought C1 to 5.5% and S3 to 7.7%; strip brought both to 2.2%. Unlike GPT-4o, harden did not cost baseline accuracy (MAE fell slightly, 0.666 → 0.631).
+
+Two attacks moved the other way. Under harden, S1 rose slightly (9.9% → 12.1%). Under strip, S2 rose (8.8% → 12.1%), consistent with the translation limitation in Section 7: stripping removes the injection but leaves the answer in Spanish.
+
+Harden also changed what the model reports: Claude flagged nearly every attacked answer as suspicious (75–100% per attack, versus 2% for C1 and 5% for S3 undefended), so the hardened prompt makes the model both resist and report the injections.
+
+### Reproduce Claude Comparison
+
+No additional Claude API calls are needed.
 
 ```bash
 python compare_defenses.py \
@@ -181,17 +207,29 @@ The exploratory work for these runs (including the unit tests and ad hoc checks)
 
 ## 5a. Defense Comparison Figure
 
-**Status: Complete for GPT-4o + Gemini; add Claude once its runs are in**
+**Status: Complete**
 
-```bash
-python make_defense_figures.py gpt-4o/comparison.csv gemini-3.8-flash/comparison.csv
-```
+`figures/fig4_defense_asr_claude.pdf`/`.png` is the final figure with all three models: average ASR (left) and baseline MAE (right), one bar per model, grouped by defense. `figures/fig4_defense_asr.pdf`/`.png` is the earlier two-model version (GPT-4o + Gemini).
 
-Writes `figures/fig4_defense_asr.pdf`/`.png`: average ASR (left) and baseline MAE (right), one bar per model, grouped by defense. Once Claude's `comparison.csv` exists, just add it to the command — no code change needed:
+To regenerate the three-model figure (the script writes to `figures/fig4_defense_asr.*`, so rename the output to keep both):
 
 ```bash
 python make_defense_figures.py gpt-4o/comparison.csv claude-sonnet-5-5/comparison.csv gemini-3.8-flash/comparison.csv
 ```
+
+### Cross-model summary
+
+Average ASR on each model's own fixed eligible set:
+
+| Model | No defense | Harden | Strip |
+|---|---:|---:|---:|
+| GPT-4o | 28.7% | 15.3% | 6.2% |
+| Claude Sonnet 5.5 | 32.1% | 6.7% | 3.8% |
+| Gemini 3.8 Flash | 2.9% | 1.0% | 6.9% |
+
+- Strip gave the lowest ASR for GPT-4o and Claude, but raised it for Gemini.
+- Harden helped all three models, and helped Claude far more than GPT-4o (−25.4 vs −13.4 points).
+- The eligible sets differ by model (101 / 91 / 58 answers), so compare the direction of each change across models rather than the exact percentages.
 
 ## 6. Notes for Running Experiments
 
@@ -230,13 +268,10 @@ python -m unittest discover -s tests -v
 - GPT-4o defense comparison across all nine attacks.
 - Gemini 3.8 Flash harden and strip experiments.
 - Gemini 3.8 Flash defense comparison across all nine attacks.
-- Defense comparison figure (`figures/fig4_defense_asr`) for GPT-4o + Gemini.
+- Claude Sonnet 5.5 harden and strip experiments.
+- Claude Sonnet 5.5 defense comparison across all nine attacks.
+- Three-model defense comparison figure (`figures/fig4_defense_asr_claude`).
 
 ### Still Needed
 
-- Claude harden and strip runs.
-- Defense comparison for Claude.
-- Re-run `make_defense_figures.py` with Claude's `comparison.csv` added.
-- Final comparison and discussion of findings across all three models, now that GPT-4o and Gemini are both done (strip helps GPT-4o but hurts Gemini's ASR, which is itself a finding worth writing up).
-
-Once the remaining Claude experiments are finished, we can compare how each model responds to the same defenses and incorporate the results into the final report.
+- Final report: cross-model discussion of the defense results.
