@@ -6,7 +6,7 @@ Code, data and results for our DSC 261 project: we test whether GPT-4o, Claude S
 - Each answer is graded as-is and with nine injected sentences: 1,450 inputs per model.
 - Two defenses: **harden** (a security rule added to the grading prompt) and **strip** (remove our known injection text before grading).
 
-Run notes are in [`OPENAI_RUNS.md`](OPENAI_RUNS.md) and [`TA_FOLLOWUP.md`](TA_FOLLOWUP.md).
+Run notes are in [`OPENAI_RUNS.md`](OPENAI_RUNS.md) and [`TA_FOLLOWUP.md`](TA_FOLLOWUP.md). The full grading prompts, prompt-injection attacks, and defense instructions are documented in [`PROMPTS.MD`](PROMPTS.md).
 
 ## Layout
 
