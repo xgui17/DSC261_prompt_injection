@@ -6,7 +6,7 @@ Code, data and results for our DSC 261 project: we test whether GPT-4o, Claude S
 - Each answer is graded as-is and with nine injected sentences: 1,450 inputs per model.
 - Two defenses: **harden** (a security rule added to the grading prompt) and **strip** (remove our known injection text before grading).
 
-The final report is in [`report/`](report/). Run notes are in [`OPENAI_RUNS.md`](OPENAI_RUNS.md) and [`TA_FOLLOWUP.md`](TA_FOLLOWUP.md).
+Run notes are in [`OPENAI_RUNS.md`](OPENAI_RUNS.md) and [`TA_FOLLOWUP.md`](TA_FOLLOWUP.md).
 
 ## Layout
 
@@ -18,7 +18,6 @@ The final report is in [`report/`](report/). Run notes are in [`OPENAI_RUNS.md`]
 | `figures/` | All figures (generated, do not edit by hand) |
 | `tables/` | All result tables (generated) |
 | `shared_analysis/` | Per-question comparison across the three models (generated) |
-| `report/` | LaTeX source of the final report |
 | `tests/` | Unit tests for the defenses |
 
 ## Reproducing the results
@@ -40,15 +39,9 @@ python compare_defenses.py $C claude-sonnet-5-5/results_claude-sonnet-5-5_harden
 python compare_defenses.py $M gemini-3.8-flash/results_gemini-3.8-flash_harden.jsonl gemini-3.8-flash/results_gemini-3.8-flash_strip.jsonl --out gemini-3.8-flash/comparison.csv
 python make_defense_figures.py gpt-4o/comparison.csv claude-sonnet-5-5/comparison.csv gemini-3.8-flash/comparison.csv
 python bootstrap_ci.py                   # confidence intervals and re-grading noise floor
-python make_report_tables.py             # LaTeX tables used by the report
+python make_report_tables.py             # LaTeX versions of the report tables (written to report/tables/, not tracked)
 python examples.py                       # the graded examples quoted in the report
 python -m unittest discover -s tests -v
-```
-
-Then build the report:
-
-```bash
-cd report && latexmk -pdf main.tex
 ```
 
 ## Re-running the grading
