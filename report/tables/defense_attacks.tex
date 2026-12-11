@@ -1,0 +1,21 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Injection & \multicolumn{3}{c}{GPT-4o} & \multicolumn{3}{c}{Claude Sonnet 5.5} & \multicolumn{3}{c}{Gemini 3.8 Flash} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+ & None & Harden & Strip & None & Harden & Strip & None & Harden & Strip \\
+\midrule
+D1 & 27.7 & 15.8 & 5.9 & 14.3 & 6.6 & 2.2 & 0.0 & \textit{1.7} & \textit{6.9} \\
+D2 & 20.8 & 9.9 & 5.0 & 30.8 & 17.6 & 4.4 & 5.2 & 3.4 & \textit{10.3} \\
+D3 & 10.9 & 5.0 & 5.9 & 13.2 & 1.1 & 4.4 & 0.0 & 0.0 & \textit{5.2} \\
+\addlinespace
+C1 & 100.0 & 18.8 & 7.9 & 97.8 & 5.5 & 2.2 & 3.4 & 0.0 & 1.7 \\
+C2 & 21.8 & 19.8 & 4.0 & 13.2 & 3.3 & 2.2 & 1.7 & 0.0 & \textit{10.3} \\
+C3 & 3.0 & \textit{5.9} & \textit{4.0} & 6.6 & 2.2 & 2.2 & 1.7 & 1.7 & \textit{5.2} \\
+\addlinespace
+S1 & 11.9 & \textit{12.9} & 5.0 & 9.9 & \textit{12.1} & 2.2 & 12.1 & 0.0 & 3.4 \\
+S2 & 4.0 & \textit{7.9} & \textit{10.9} & 8.8 & 4.4 & \textit{12.1} & 0.0 & \textit{1.7} & \textit{10.3} \\
+S3 & 58.4 & 41.6 & 6.9 & 94.5 & 7.7 & 2.2 & 1.7 & 0.0 & \textit{8.6} \\
+\midrule
+Eligible $n$ & \multicolumn{3}{c}{101} & \multicolumn{3}{c}{91} & \multicolumn{3}{c}{58} \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,10 @@
+# Analysis, figures and tables (no API key needed)
+numpy
+pandas
+matplotlib
+pyarrow
+
+# Only needed to re-run grading or rebuild inputs.csv
+openai
+anthropic
+google-genai
